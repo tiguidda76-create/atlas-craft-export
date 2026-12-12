@@ -5,7 +5,7 @@ window.ACR_CONFIG = {
   brand: {
     name: "Atlas Craft Radar",
     tagline: "Direct Marrakech Atelier Sourcing for Interior Designers, Boutique Hotels & Concept Stores",
-    website: "https://atlas-craft-radar.vercel.app/",
+    website: "https://atlas-craft-export.vercel.app/",
     city: "Marrakech, Morocco"
   },
   legal: {
