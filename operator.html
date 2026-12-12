@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operator Cockpit — Atlas Craft Radar (0 DH Export OS)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark">OS</div>
+        <div>
+          <p class="brand-title serif">Atlas Craft Radar — Operator Cockpit</p>
+          <span class="brand-sub">Hassan Tiguidda · Marrakech · 100% Zero-DH Local OS</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html" class="btn btn-outline btn-sm">← Public B2B Portal</a>
+        <a href="docs/01-Convention-Partenariat-Artisan-FR.html" target="_blank" class="btn btn-outline btn-sm">Artisan Contract (Print)</a>
+        <button id="export-backup-btn" class="btn btn-emerald btn-sm">Backup Data (JSON)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 28px 20px 64px;">
+    <div class="tabs no-print" id="cockpit-tabs">
+      <button class="tab-btn active" data-tab="tab-calc">1. Pricing & Shipping Calculator</button>
+      <button class="tab-btn" data-tab="tab-invoice">2. Official Proforma & Invoice (PDF)</button>
+      <button class="tab-btn" data-tab="tab-catalog">3. Workshop Catalog & AI Prompts (Model 2)</button>
+      <button class="tab-btn" data-tab="tab-crm">4. B2B Pipeline & Outreach Scripts (Models 1 & 5)</button>
+    </div>
+
+    <!-- TAB 1: CALCULATOR -->
+    <section id="tab-calc" class="tab-panel active no-print">
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <h2 class="serif" style="margin-bottom:6px;">Landed Cost & Margin Calculator</h2>
+          <p style="font-size:13px; color:var(--muted); margin-top:0;">Automatically checks volumetric (dimensional) weight so DHL/FedEx never eats your commission.</p>
+
+          <div class="field">
+            <label for="calc-niche">Craft Preset (Auto-fills typical specs)</label>
+            <select id="calc-niche"></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="calc-item-name">Item Description</label>
+              <input id="calc-item-name" type="text" value="Beni Ourain Hand-Knotted Wool Rug (200x300cm)" />
+            </div>
+            <div class="field">
+              <label for="calc-qty">Quantity / Units (or m²)</label>
+              <input id="calc-qty" type="number" min="1" value="1" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="calc-mad">Artisan Net Cost / Unit (MAD)</label>
+              <input id="calc-mad" type="number" min="0" value="2800" />
+            </div>
+            <div class="field">
+              <label for="calc-pack-mad">Packaging / Local Pickup (MAD total)</label>
+              <input id="calc-pack-mad" type="number" min="0" value="150" />
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="field">
+              <label for="calc-weight">Weight/Unit (kg)</label>
+              <input id="calc-weight" type="number" step="0.1" min="0.1" value="11" />
+            </div>
+            <div class="field">
+              <label for="calc-l">Box L (cm)</label>
+              <input id="calc-l" type="number" min="1" value="55" />
+            </div>
+            <div class="field">
+              <label for="calc-w">Box W (cm)</label>
+              <input id="calc-w" type="number" min="1" value="45" />
+            </div>
+            <div class="field">
+              <label for="calc-h">Box H (cm)</label>
+              <input id="calc-h" type="number" min="1" value="22" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="calc-shipping">Shipping Corridor</label>
+              <select id="calc-shipping"></select>
+            </div>
+            <div class="field">
+              <label for="calc-margin">Target B2B Net Margin (%)</label>
+              <input id="calc-margin" type="number" min="10" max="80" value="38" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="serif" style="margin-bottom:14px;">Instant Quote & Profit Breakdown</h2>
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="stat-box">
+              <div class="stat-label">Recommended B2B Trade Quote</div>
+              <div id="res-b2b-eur" class="stat-value">€0</div>
+              <small id="res-b2b-usd" style="color:var(--muted);">$0 USD</small>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Your Net Commission / Profit</div>
+              <div id="res-profit-eur" class="stat-value good">€0</div>
+              <small id="res-profit-mad" style="color:var(--muted);">0 MAD</small>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="stat-box">
+              <div class="stat-label">Suggested B2C Retail (Etsy/Shopify)</div>
+              <div id="res-b2c-eur" class="stat-value">€0</div>
+              <small style="color:var(--muted);">Includes ~15% marketplace & FX buffer</small>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Chargeable Shipping Weight</div>
+              <div id="res-chargeable" class="stat-value">0 kg</div>
+              <small id="res-dim-note" style="color:var(--muted);">Actual vs. Volumetric</small>
+            </div>
+          </div>
+
+          <div id="res-warning" style="display:none; padding:10px 12px; border-radius:8px; background:#fef3f2; border:1px solid #fecdca; color:var(--danger); font-size:13px; margin-bottom:14px;"></div>
+
+          <table style="margin-bottom:16px;">
+            <tbody>
+              <tr><td>Total Artisan Cost</td><td id="tbl-artisan" style="text-align:right; font-weight:600;">—</td></tr>
+              <tr><td>Packaging & Local Logistics</td><td id="tbl-pack" style="text-align:right;">—</td></tr>
+              <tr><td>Estimated International Freight</td><td id="tbl-ship" style="text-align:right;">—</td></tr>
+              <tr><td><strong>Total Hard Cost (Zero Risk Floor)</strong></td><td id="tbl-total-cost" style="text-align:right; font-weight:700;">—</td></tr>
+            </tbody>
+          </table>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-push-invoice" class="btn btn-emerald" style="flex:1;">Send to Official Invoice →</button>
+            <button id="btn-copy-quote" class="btn btn-primary" style="flex:1;">Copy Client Quote (EN)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OFFICIAL INVOICE / PROFORMA -->
+    <section id="tab-invoice" class="tab-panel">
+      <div class="grid-2 no-print" style="margin-bottom:24px; align-items:start;">
+        <div class="card">
+          <h3 class="serif" style="margin-bottom:12px;">Document Settings</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label for="inv-type">Document Type</label>
+              <select id="inv-type">
+                <option value="proforma">Proforma Invoice (Devis / Deposit)</option>
+                <option value="invoice">Commercial Export Invoice (Facture)</option>
+                <option value="commission">Commission Note (Note de Commission)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inv-lang">Language</label>
+              <select id="inv-lang">
+                <option value="en">English (International B2B)</option>
+                <option value="fr">Français (FR / BE / CH / Maroc)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inv-currency">Currency</label>
+              <select id="inv-currency">
+                <option value="EUR">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+                <option value="MAD">MAD (DH)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="inv-number">Reference Number</label>
+              <input id="inv-number" value="ACR-2026-001" />
+            </div>
+            <div class="field">
+              <label for="inv-date">Date</label>
+              <input id="inv-date" type="date" />
+            </div>
+            <div class="field">
+              <label for="inv-deposit">Deposit Required (%)</label>
+              <input id="inv-deposit" type="number" min="0" max="100" value="50" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="serif" style="margin-bottom:12px;">Client / Buyer Details</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="inv-client-name">Client / Studio / Boutique Name</label>
+              <input id="inv-client-name" placeholder="e.g. Atelier Solène Interior Design" />
+            </div>
+            <div class="field">
+              <label for="inv-client-contact">Contact Person / Email</label>
+              <input id="inv-client-contact" placeholder="claire@ateliersolene.fr" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="inv-client-address">Client Billing & Shipping Address</label>
+            <input id="inv-client-address" placeholder="24 Rue du Faubourg Saint-Honoré, 75008 Paris, France" />
+          </div>
+          <div class="field">
+            <label for="inv-notes">Payment / Delivery Notes</label>
+            <input id="inv-notes" value="50% deposit upon order confirmation; 50% balance after Marrakech QC photo approval prior to DHL dispatch." />
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print" style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+          <h3 class="serif" style="margin:0;">Invoice Line Items</h3>
+          <div style="display:flex; gap:10px;">
+            <button id="btn-add-line" class="btn btn-outline btn-sm">+ Add Line Item</button>
+            <button id="btn-print-invoice" class="btn btn-primary btn-sm">Print / Save Official PDF</button>
+          </div>
+        </div>
+        <div id="inv-lines-editor" style="display:grid; gap:10px;"></div>
+      </div>
+
+      <!-- LIVE PRINTABLE SHEET -->
+      <div class="invoice-sheet" id="invoice-preview">
+        <div class="invoice-header">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--emerald); font-weight:700;">ATLAS CRAFT RADAR · MARRAKECH EXPORT DESK</div>
+            <h2 class="serif" style="margin:4px 0 6px; font-size:26px;" id="pv-doc-title">PROFORMA INVOICE</h2>
+            <div style="font-size:13px; color:#333; line-height:1.5;">
+              <strong>AUTO-ENTREPRENEUR : HASSAN TIGUIDDA</strong><br />
+              Les portes de Marrakech, Zone 16, Imm 118, App 03 — Marrakech, Maroc<br />
+              ICE : <strong>1161674000043</strong><br />
+              Tél / WhatsApp : +212 6 32 15 54 30 · Email : tiguidda76@gmail.com<br />
+              Web : https://atlas-craft-radar.vercel.app/
+            </div>
+          </div>
+          <div style="text-align:right; font-size:13px;">
+            <div style="font-size:15px; font-weight:700; color:var(--terracotta);" id="pv-ref">Ref: ACR-2026-001</div>
+            <div id="pv-date">Date: —</div>
+            <div style="margin-top:14px; padding:12px; background:#faf6f0; border:1px solid #e5dacb; border-radius:8px; text-align:left; min-width:250px;">
+              <div style="font-size:10px; text-transform:uppercase; color:#666; font-weight:700;" id="pv-billto-label">BILL TO / CLIENT</div>
+              <div style="font-weight:700; margin-top:3px;" id="pv-client-name">Client / Studio Name</div>
+              <div style="font-size:12px; color:#444;" id="pv-client-contact"></div>
+              <div style="font-size:12px; color:#444;" id="pv-client-address"></div>
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th id="pv-th-desc">Description</th>
+              <th style="width:90px; text-align:right;" id="pv-th-qty">Qty</th>
+              <th style="width:130px; text-align:right;" id="pv-th-unit">Unit Price</th>
+              <th style="width:140px; text-align:right;" id="pv-th-total">Line Total</th>
+            </tr>
+          </thead>
+          <tbody id="pv-tbody"></tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-top:22px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:260px; font-size:12px; background:#f8f5f0; padding:14px; border-radius:8px; border:1px solid #e5dacb;">
+            <strong style="display:block; margin-bottom:6px; color:var(--emerald);" id="pv-bank-title">INTERNATIONAL WIRE / BANK DETAILS</strong>
+            <div>Beneficiary: <strong>HASSAN TIGUIDDA</strong></div>
+            <div>Bank: <strong>Attijariwafa Bank (Morocco)</strong></div>
+            <div>RIB (24 digits): <strong>007450001399370030009822</strong></div>
+            <div>SWIFT / BIC: <strong>BCMAMAMC</strong></div>
+            <div style="margin-top:8px; color:#555;" id="pv-notes-box"></div>
+          </div>
+
+          <div style="min-width:260px;">
+            <table>
+              <tbody>
+                <tr>
+                  <td style="font-weight:700; font-size:15px;" id="pv-total-label">TOTAL NET TO PAY</td>
+                  <td style="text-align:right; font-weight:700; font-size:18px; color:var(--emerald);" id="pv-grand-total">€0.00</td>
+                </tr>
+                <tr id="pv-mad-equiv-row">
+                  <td style="font-size:12px; color:#555;" id="pv-mad-label">Indicative MAD Equivalent</td>
+                  <td style="text-align:right; font-size:12px; color:#555;" id="pv-mad-equiv">0 MAD</td>
+                </tr>
+                <tr id="pv-deposit-row">
+                  <td style="font-weight:600; color:var(--terracotta);" id="pv-deposit-label">Deposit Due Now (50%)</td>
+                  <td style="text-align:right; font-weight:700; color:var(--terracotta);" id="pv-deposit-amt">€0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="invoice-footer-legal" id="pv-legal-footer">
+          <strong>Montant en dirhams exonéré de la TVA¹</strong> — ¹ Art. 91 - II - 1° du Code Général des Impôts (Régime Auto-Entrepreneur Maroc, ICE: 1161674000043).<br />
+          VAT-exempt under Moroccan Auto-Entrepreneur Tax Regime. Goods inspected on-site in Marrakech prior to export dispatch.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WORKSHOP CATALOG & AI PROMPT STUDIO (MODEL 2) -->
+    <section id="tab-catalog" class="tab-panel no-print">
+      <div class="grid-2" style="align-items:start; margin-bottom:24px;">
+        <div class="card">
+          <h2 class="serif" style="margin-bottom:6px;">Add Marrakech Workshop Piece (0 DH Stock)</h2>
+          <p style="font-size:13px; color:var(--muted); margin-top:0;">Log items when an artisan sends photos & Darija voice notes on WhatsApp.</p>
+          <form id="cat-form">
+            <div class="grid-2">
+              <div class="field">
+                <label for="cat-title">Piece Title</label>
+                <input id="cat-title" required placeholder="e.g. Vintage Azilal Geometric Rug" />
+              </div>
+              <div class="field">
+                <label for="cat-niche">Craft Niche</label>
+                <select id="cat-niche"></select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="cat-mad">Net Artisan Price (MAD)</label>
+                <input id="cat-mad" type="number" required placeholder="2400" />
+              </div>
+              <div class="field">
+                <label for="cat-dims">Dimensions / Specs</label>
+                <input id="cat-dims" placeholder="190 × 280 cm, 100% Atlas wool" />
+              </div>
+              <div class="field">
+                <label for="cat-retail">Target Retail (€)</label>
+                <input id="cat-retail" type="number" placeholder="890" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="cat-artisan">Workshop / Maâlem Name</label>
+                <input id="cat-artisan" required placeholder="Maâlem Said — Rahba Kedima" />
+              </div>
+              <div class="field">
+                <label for="cat-wa">Artisan WhatsApp (2126...)</label>
+                <input id="cat-wa" placeholder="212600000000" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="cat-notes">Color / Story / Material Notes</label>
+              <input id="cat-notes" placeholder="Cream ivory base, charcoal diamond motif, hand-woven by Atlas cooperative" />
+            </div>
+            <button type="submit" class="btn btn-emerald" style="width:100%;">Save Piece & Generate Free AI Prompts</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="serif" style="margin-bottom:6px;">Zero-DH AI Staging & Listing Generator</h2>
+          <p style="font-size:13px; color:var(--muted); margin-top:0;">Click <strong>"AI Prompts"</strong> on any item below to copy ready-to-use prompts for free Gemini / ChatGPT / Ideogram image staging + Etsy/Shopify SEO copy.</p>
+
+          <div class="field">
+            <label>1. Free AI Room-Staging Prompt (Upload Artisan Phone Photo + Paste)</label>
+            <textarea id="ai-staging-out" rows="4" readonly placeholder="Select a catalog item to generate its photorealistic room-staging prompt..."></textarea>
+            <button id="copy-staging-btn" class="btn btn-outline btn-sm" style="margin-top:6px;">Copy Room-Staging Prompt</button>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>2. Etsy / Chairish / Shopify Listing Copy & Tags (EN + FR)</label>
+            <textarea id="ai-listing-out" rows="7" readonly placeholder="Select a catalog item to generate SEO titles, storytelling, and 13 Etsy tags..."></textarea>
+            <button id="copy-listing-btn" class="btn btn-primary btn-sm" style="margin-top:6px;">Copy Marketplace Listing</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+          <h3 class="serif" style="margin:0;">Consignment Inventory (Saved Locally — 0 DH)</h3>
+          <button id="export-cat-csv" class="btn btn-outline btn-sm">Export Catalog CSV</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Piece & Specs</th>
+                <th>Workshop</th>
+                <th>Net MAD</th>
+                <th>Retail (€)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: B2B CRM & OUTREACH SCRIPTS (MODELS 1 & 5) -->
+    <section id="tab-crm" class="tab-panel no-print">
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-box">
+          <div class="stat-label">Total B2B Leads</div>
+          <div id="crm-stat-total" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Sample Boxes Sent</div>
+          <div id="crm-stat-samples" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Active Pipeline Value</div>
+          <div id="crm-stat-pipe" class="stat-value">€0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Won Commissions</div>
+          <div id="crm-stat-won" class="stat-value good">€0</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:start; margin-bottom:24px;">
+        <div class="card">
+          <h3 class="serif" style="margin-bottom:10px;">Add B2B Lead (Designer / Hotel / Concept Store)</h3>
+          <form id="crm-form">
+            <div class="grid-2">
+              <div class="field">
+                <label for="crm-company">Studio / Hotel / Store Name</label>
+                <input id="crm-company" required placeholder="e.g. Studio Nordique Interiors" />
+              </div>
+              <div class="field">
+                <label for="crm-model">Revenue Model</label>
+                <select id="crm-model">
+                  <option value="Model 1: Designer/Hotel">Model 1: Interior Designer / Hotel</option>
+                  <option value="Model 5: Concept Store">Model 5: Concept Store (Sample Box)</option>
+                  <option value="Model 2: Marketplace Buyer">Model 2: Direct B2C / Custom Buyer</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="crm-contact">Contact Name</label>
+                <input id="crm-contact" placeholder="Sophie" />
+              </div>
+              <div class="field">
+                <label for="crm-city">City / Country</label>
+                <input id="crm-city" placeholder="Paris, France" />
+              </div>
+              <div class="field">
+                <label for="crm-email">Email / IG Handle</label>
+                <input id="crm-email" placeholder="sophie@studio.fr" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="crm-stage">Stage</label>
+                <select id="crm-stage">
+                  <option>New Lead</option>
+                  <option>Emailed / DM Sent</option>
+                  <option>Replied</option>
+                  <option>Sample Box Sent</option>
+                  <option>Quote Sent</option>
+                  <option>Won</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="crm-deal">Est. Deal Value (€)</label>
+                <input id="crm-deal" type="number" value="2500" />
+              </div>
+              <div class="field">
+                <label for="crm-comm">Est. Commission (€)</label>
+                <input id="crm-comm" type="number" value="750" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-emerald" style="width:100%;">Add Lead to Pipeline</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="serif" style="margin-bottom:10px;">Outreach Script Studio (0 DH Free Gmail / IG / WhatsApp)</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="scr-type">Select Script</label>
+              <select id="scr-type">
+                <option value="m1_en">Model 1 — Interior Designer / Hotel Cold Email (EN)</option>
+                <option value="m1_fr">Model 1 — Architecte d'Intérieur / Hôtel (FR)</option>
+                <option value="m5_en">Model 5 — Concept Store €59 Sample Box Pitch (EN)</option>
+                <option value="m5_fu">Model 5 — Post-Sample-Box Delivery Follow-Up (EN)</option>
+                <option value="artisan_fr">Artisan Onboarding WhatsApp Pitch (FR/Darija)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="scr-craft">Craft Focus</label>
+              <input id="scr-craft" value="custom Beni Ourain rugs, Zellige tiles & brass lighting" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="scr-first">Recipient First Name</label>
+              <input id="scr-first" value="Claire" />
+            </div>
+            <div class="field">
+              <label for="scr-studio">Studio / Store / Workshop</label>
+              <input id="scr-studio" value="Maison Nord" />
+            </div>
+            <div class="field">
+              <label for="scr-city">City / Country</label>
+              <input id="scr-city" value="Paris" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Generated Message</label>
+            <textarea id="scr-output" rows="8"></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="scr-copy" class="btn btn-primary btn-sm" style="flex:1;">Copy Message</button>
+            <button id="scr-mailto" class="btn btn-outline btn-sm" style="flex:1;">Open in Email App</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+          <h3 class="serif" style="margin:0;">Active B2B Pipeline</h3>
+          <button id="export-crm-csv" class="btn btn-outline btn-sm">Export Pipeline CSV</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Company & Contact</th>
+                <th>Model</th>
+                <th>Stage</th>
+                <th>Est. Deal</th>
+                <th>Est. Comm.</th>
+                <th>Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crm-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="operator.js"></script>
+</body>
+</html>
